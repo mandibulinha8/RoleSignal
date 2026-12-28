@@ -103,7 +103,9 @@ describe("extractCvText", () => {
 
 describe("resolveCvPath", () => {
   it("deja pasar rutas absolutas", () => {
-    expect(resolveCvPath("C:\\cv\\mi.pdf")).toBe("C:\\cv\\mi.pdf");
+    // Ruta absoluta válida en cualquier plataforma (Windows: `C:\...`, POSIX: `/...`).
+    const abs = path.resolve(process.cwd(), "cv", "mi.pdf");
+    expect(resolveCvPath(abs)).toBe(abs);
   });
 
   it("resuelve relativas contra la raíz del repo si no existen en el cwd", () => {
