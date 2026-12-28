@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Example persona (`cv/example-nora-beltran.md`): a fictional CV shipped with
+  the repo so a fresh clone can try the whole profile + collection flow before
+  dropping a real résumé into `cv/`.
+- Bilingual dashboard (Spanish / English): `settings.language` drives every
+  label, status, category and date format; the local LLM writes its job
+  analyses and the market narrative in the configured language.
+
 ## [1.0.0] — 2026-12-28
 
 First public release, renamed from its internal «LinkedIn Job Scout» prototype.

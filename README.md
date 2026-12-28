@@ -30,6 +30,9 @@ you applied to, this is the tool that remembers for you.
 - **Reports the market**: top technologies, published salary ranges, repeated
   gaps and an LLM narrative that separates your sample from the market.
 - **Tracks applications**: saved, applied, interview, rejected — per offer.
+- **Bilingual dashboard**: every screen ships in Spanish and English
+  (`settings.language`), and the local LLM writes its analyses and market
+  narrative in the configured language.
 
 ## Highlights
 
@@ -78,8 +81,9 @@ afterwards.
 - [`.env.example`](.env.example) documents every environment variable: port,
   data dir, LLM endpoint/model/key, timeout and scrape pacing.
 - Everything else lives in **Settings** (dashboard) and is stored in SQLite:
-  profile, positions, locations, desired salary, scoring weights, keywords,
-  excluded companies, search queries, scheduler, limits and browser mode.
+  interface language, profile, positions, locations, desired salary, scoring
+  weights, keywords, excluded companies, search queries, scheduler, limits and
+  browser mode.
 
 ## Extending
 
@@ -113,7 +117,7 @@ cv/            your résumé (gitignored); cv/README.md is published
 
 ```bash
 npm run typecheck   # tsc --noEmit (server + web)
-npm test            # vitest: 80 tests, ~1s
+npm test            # vitest: 81 tests, ~1s
 npm run build       # web + server production build
 ```
 
