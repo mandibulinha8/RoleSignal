@@ -192,6 +192,7 @@ export interface Weights {
 }
 
 export interface Settings {
+  language: "es" | "en";
   profile: string;
   positions: string[];
   locations: string[];

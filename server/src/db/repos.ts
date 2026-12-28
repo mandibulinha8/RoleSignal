@@ -134,6 +134,7 @@ function runFromRow(row: Record<string, unknown>): Run {
 /* --------------------------------------------------------------- settings */
 
 export const DEFAULT_SETTINGS: Settings = {
+  language: "es",
   profile:
     "QA Automation Engineer con experiencia en automatización de pruebas. Playwright, Selenium, Appium y Cypress. " +
     "TypeScript, JavaScript, Java y Python. Jenkins, Docker, CI/CD, SQL y APIs REST. " +

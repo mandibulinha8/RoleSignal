@@ -1,8 +1,18 @@
 import { useEffect, useState, type JSX } from "react";
 import { api, type JobQuery, type Settings } from "../api";
+import { useI18n, type Lang } from "../i18n";
 import { ErrorBanner, Panel } from "../components/ui";
 
+const WEIGHT_KEYS: Array<[keyof Settings["weights"], string]> = [
+  ["technical", "details.sub.technical"],
+  ["location", "details.sub.location"],
+  ["salary", "details.sub.salary"],
+  ["experience", "details.sub.experience"],
+  ["ai", "details.sub.ai"],
+];
+
 export function SettingsPage(): JSX.Element {
+  const { setLang, t } = useI18n();
   const [form, setForm] = useState<Settings | null>(null);
   const [positionsText, setPositionsText] = useState("");
   const [keywordsText, setKeywordsText] = useState("");
@@ -37,13 +47,18 @@ export function SettingsPage(): JSX.Element {
   }, [toast]);
 
   if (error) return <ErrorBanner message={error} />;
-  if (!form) return <ErrorBanner message="Cargando ajustes…" />;
+  if (!form) return <ErrorBanner message={t("settings.loading")} />;
 
   const splitList = (text: string): string[] =>
     text
       .split(/[\n,]/)
       .map((s) => s.trim())
       .filter(Boolean);
+
+  const changeLanguage = (next: Lang) => {
+    setLang(next);
+    setForm((f) => (f ? { ...f, language: next } : f));
+  };
 
   const save = async () => {
     setSaving(true);
@@ -52,11 +67,12 @@ export function SettingsPage(): JSX.Element {
       let queries: JobQuery[];
       try {
         queries = JSON.parse(queriesText) as JobQuery[];
-        if (!Array.isArray(queries)) throw new Error("queries debe ser un array");
+        if (!Array.isArray(queries)) throw new Error(t("settings.errQueriesArray"));
       } catch (e) {
-        throw new Error(`Búsquedas no válidas: ${(e as Error).message}`);
+        throw new Error(t("settings.errQueries", { msg: (e as Error).message }));
       }
       const patch: Partial<Settings> = {
+        language: form.language,
         profile: form.profile,
         positions: splitList(positionsText),
         locations: splitList(locationsText),
@@ -77,7 +93,7 @@ export function SettingsPage(): JSX.Element {
       };
       const next = await api.saveSettings(patch);
       setForm(next);
-      setToast("Ajustes guardados.");
+      setToast(t("settings.saved"));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -95,7 +111,7 @@ export function SettingsPage(): JSX.Element {
       const { cvFile, settings } = await api.importCv();
       applySettings(settings);
       const name = cvFile.split(/[\\/]/).pop() ?? cvFile;
-      setToast(`Perfil importado desde ${name}. Revisa y guarda si quieres ajustar algo.`);
+      setToast(t("settings.importToast", { name }));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -107,63 +123,72 @@ export function SettingsPage(): JSX.Element {
     <>
       <div className="page-head">
         <div>
-          <h1>Ajustes</h1>
-          <div className="hint">Perfil, búsquedas, pesos de compatibilidad y límites de la recopilación.</div>
+          <h1>{t("nav.settings")}</h1>
+          <div className="hint">{t("settings.hint")}</div>
         </div>
         <button className="btn btn-primary" disabled={saving} onClick={() => void save()}>
-          {saving ? "Guardando…" : "Guardar cambios"}
+          {saving ? t("settings.saving") : t("settings.save")}
         </button>
       </div>
 
       {error ? <ErrorBanner message={error} /> : null}
 
       <div className="settings-form">
-        <Panel title="Perfil profesional">
+        <Panel title={t("settings.panel.language")}>
+          <p style={{ color: "var(--muted)", fontSize: 13, margin: "0 0 12px" }}>{t("settings.languageHint")}</p>
+          <label className="field">
+            <span>{t("settings.panel.language")}</span>
+            <select
+              value={form.language}
+              onChange={(e) => changeLanguage(e.target.value as Lang)}
+              style={{ maxWidth: 260 }}
+            >
+              <option value="es">{t("settings.languageEs")}</option>
+              <option value="en">{t("settings.languageEn")}</option>
+            </select>
+          </label>
+        </Panel>
+
+        <Panel title={t("settings.panel.profile")}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 12 }}>
             <button className="btn btn-ghost btn-sm" disabled={importing || saving} onClick={() => void importCv()}>
-              {importing ? "Importando CV…" : "Importar CV"}
+              {importing ? t("settings.importing") : t("settings.importCv")}
             </button>
-            <span style={{ color: "var(--muted)", fontSize: 12.5 }}>
-              Lee el CV más reciente de la carpeta <code>cv/</code> del repo y personaliza perfil, puestos,
-              palabras clave, ubicaciones y búsquedas con el LLM local.
-            </span>
+            <span style={{ color: "var(--muted)", fontSize: 12.5 }}>{t("settings.importHint")}</span>
           </div>
           <label className="field">
-            <span>Descripción del perfil (la usa el LLM en cada análisis)</span>
+            <span>{t("settings.profileDesc")}</span>
             <textarea value={form.profile} onChange={(e) => setForm({ ...form, profile: e.target.value })} />
           </label>
           <div className="form-grid">
             <label className="field">
-              <span>Puestos de interés (uno por línea)</span>
+              <span>{t("settings.positions")}</span>
               <textarea value={positionsText} onChange={(e) => setPositionsText(e.target.value)} />
             </label>
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <label className="field">
-                <span>Ubicaciones prioritarias (separadas por coma)</span>
+                <span>{t("settings.locations")}</span>
                 <input value={locationsText} onChange={(e) => setLocationsText(e.target.value)} />
               </label>
               <label className="field">
-                <span>Salario deseado</span>
+                <span>{t("settings.desiredSalary")}</span>
                 <input
                   value={form.desiredSalary ?? ""}
                   onChange={(e) => setForm({ ...form, desiredSalary: e.target.value || null })}
-                  placeholder="p. ej. 75k–90k"
+                  placeholder={t("settings.desiredSalaryPh")}
                 />
               </label>
               <label className="field">
-                <span>Empresas excluidas (separadas por coma)</span>
+                <span>{t("settings.excluded")}</span>
                 <input value={excludedText} onChange={(e) => setExcludedText(e.target.value)} />
               </label>
             </div>
           </div>
         </Panel>
 
-        <Panel title="Búsquedas (queries)">
+        <Panel title={t("settings.panel.queries")}>
           <label className="field">
-            <span>
-              JSON de búsquedas: keywords, location, remote, tpr (r86400 = 24h, r604800 = semana, r2592000 = mes),
-              experience (f_E)
-            </span>
+            <span>{t("settings.queriesHint")}</span>
             <textarea
               style={{ minHeight: 220, fontFamily: "Consolas, monospace", fontSize: 12.5 }}
               value={queriesText}
@@ -172,23 +197,13 @@ export function SettingsPage(): JSX.Element {
           </label>
         </Panel>
 
-        <Panel title="Pesos de compatibilidad">
-          <p style={{ color: "var(--muted)", fontSize: 13, margin: "0 0 12px" }}>
-            El LLM puntúa cada criterio 0-100 y el scorer pondera con estos pesos (suma ideal ≈ 100).
-          </p>
+        <Panel title={t("settings.panel.weights")}>
+          <p style={{ color: "var(--muted)", fontSize: 13, margin: "0 0 12px" }}>{t("settings.weightsHint")}</p>
           <div className="form-grid">
-            {(
-              [
-                ["technical", "Compatibilidad técnica"],
-                ["location", "Modalidad y ubicación"],
-                ["salary", "Salario y condiciones"],
-                ["experience", "Experiencia y seniority"],
-                ["ai", "IA y agentes"],
-              ] as Array<[keyof Settings["weights"], string]>
-            ).map(([key, label]) => (
+            {WEIGHT_KEYS.map(([key, labelKey]) => (
               <label className="field" key={key}>
                 <span>
-                  {label}: {form.weights[key]}%
+                  {t(labelKey)}: {form.weights[key]}%
                 </span>
                 <input
                   type="range"
@@ -202,23 +217,23 @@ export function SettingsPage(): JSX.Element {
           </div>
         </Panel>
 
-        <Panel title="LLM local">
+        <Panel title={t("settings.panel.llm")}>
           <div className="form-grid">
             <label className="field">
-              <span>Endpoint (compatible OpenAI)</span>
+              <span>{t("settings.llmEndpoint")}</span>
               <input value={form.llmBaseUrl} onChange={(e) => setForm({ ...form, llmBaseUrl: e.target.value })} />
             </label>
             <label className="field">
-              <span>Modelo</span>
+              <span>{t("settings.llmModel")}</span>
               <input value={form.llmModel} onChange={(e) => setForm({ ...form, llmModel: e.target.value })} />
             </label>
           </div>
         </Panel>
 
-        <Panel title="Recopilación y scheduler">
+        <Panel title={t("settings.panel.collection")}>
           <div className="form-grid">
             <label className="field">
-              <span>Máximo de ofertas por ejecución</span>
+              <span>{t("settings.maxJobs")}</span>
               <input
                 type="number"
                 min={1}
@@ -228,7 +243,7 @@ export function SettingsPage(): JSX.Element {
               />
             </label>
             <label className="field">
-              <span>Throttle mínimo (ms)</span>
+              <span>{t("settings.throttleMin")}</span>
               <input
                 type="number"
                 value={form.throttleMsMin}
@@ -236,7 +251,7 @@ export function SettingsPage(): JSX.Element {
               />
             </label>
             <label className="field">
-              <span>Throttle máximo (ms)</span>
+              <span>{t("settings.throttleMax")}</span>
               <input
                 type="number"
                 value={form.throttleMsMax}
@@ -244,7 +259,7 @@ export function SettingsPage(): JSX.Element {
               />
             </label>
             <label className="field">
-              <span>Días hasta marcar sin actualizar</span>
+              <span>{t("settings.stale")}</span>
               <input
                 type="number"
                 value={form.staleDays}
@@ -252,7 +267,7 @@ export function SettingsPage(): JSX.Element {
               />
             </label>
             <label className="field">
-              <span>Frecuencia del scheduler (horas)</span>
+              <span>{t("settings.interval")}</span>
               <input
                 type="number"
                 min={1}
@@ -261,14 +276,14 @@ export function SettingsPage(): JSX.Element {
               />
             </label>
             <label className="field">
-              <span>Modo de navegador</span>
+              <span>{t("settings.headless")}</span>
               <select
                 value={form.headless}
                 onChange={(e) => setForm({ ...form, headless: e.target.value as Settings["headless"] })}
               >
-                <option value="auto">Auto (visible si hace falta login)</option>
-                <option value="always">Siempre headless</option>
-                <option value="never">Siempre visible</option>
+                <option value="auto">{t("settings.headlessAuto")}</option>
+                <option value="always">{t("settings.headlessAlways")}</option>
+                <option value="never">{t("settings.headlessNever")}</option>
               </select>
             </label>
           </div>
@@ -278,7 +293,7 @@ export function SettingsPage(): JSX.Element {
               checked={form.schedulerEnabled}
               onChange={(e) => setForm({ ...form, schedulerEnabled: e.target.checked })}
             />
-            <span>Activar recopilación programada (tarea configurable)</span>
+            <span>{t("settings.schedulerOn")}</span>
           </label>
         </Panel>
       </div>

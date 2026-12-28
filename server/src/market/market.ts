@@ -178,11 +178,20 @@ export async function synthesizeMarketNarrative(
   settings: Settings,
   stats: MarketStats,
 ): Promise<MarketNarrativeParsed> {
+  const en = settings.language === "en";
   const system = [
-    "Eres analista de mercado laboral para un QA Automation Engineer senior con perfil IA (LLMs, agentes, MCP, RAG).",
-    "Recibirás estadísticas deterministas de SU muestra de ofertas de LinkedIn (no del mercado global).",
-    "Responde solo JSON con claves: trends (tendencias observadas en la muestra), skills (habilidades a aprender para mejorar empleabilidad), notes (notas y matices: diferencia muestra vs mercado general).",
-    "Cada elemento: 1-2 frases en español. No inventes cifras fuera de las estadísticas dadas.",
+    en
+      ? "You are a labour-market analyst for a senior candidate with an AI profile (LLMs, agents, MCP, RAG)."
+      : "Eres analista de mercado laboral para un QA Automation Engineer senior con perfil IA (LLMs, agentes, MCP, RAG).",
+    en
+      ? "You will receive deterministic stats from THEIR LinkedIn job sample (not the global market)."
+      : "Recibirás estadísticas deterministas de SU muestra de ofertas de LinkedIn (no del mercado global).",
+    en
+      ? "Reply with JSON only, keys: trends (trends observed in the sample), skills (skills to learn to improve employability), notes (notes and nuances: sample vs general market)."
+      : "Responde solo JSON con claves: trends (tendencias observadas en la muestra), skills (habilidades a aprender para mejorar empleabilidad), notes (notas y matices: diferencia muestra vs mercado general).",
+    en
+      ? "Each item: 1-2 sentences in English. Do not invent figures beyond the given stats."
+      : "Cada elemento: 1-2 frases en español. No inventes cifras fuera de las estadísticas dadas.",
   ].join("\n");
   const user = JSON.stringify({ profile: settings.profile, stats }, null, 2);
   return chatJson(

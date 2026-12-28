@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type JSX } from "react";
 import { api, type ApplicationStatus, type JobListItem } from "../api";
+import { useI18n } from "../i18n";
 import { JobCard } from "../components/JobCard";
 import { EmptyState, ErrorBanner, StatCard } from "../components/ui";
 
@@ -48,6 +49,7 @@ function useActiveRun() {
 }
 
 export function JobFeed(): JSX.Element {
+  const { t } = useI18n();
   const [jobs, setJobs] = useState<JobListItem[]>([]);
   const [total, setTotal] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -123,13 +125,11 @@ export function JobFeed(): JSX.Element {
       <div className="page-head">
         <div>
           <h1>Job Feed</h1>
-          <div className="hint">
-            {total} ofertas recopiladas · ordenadas por compatibilidad con tu perfil
-          </div>
+          <div className="hint">{t("feed.hint", { n: total })}</div>
         </div>
         <div style={{ display: "flex", gap: 10 }}>
           <button className="btn" onClick={() => setImportOpen(true)}>
-            Importar por URL
+            {t("feed.importUrl")}
           </button>
           <button
             className="btn btn-primary"
@@ -137,20 +137,20 @@ export function JobFeed(): JSX.Element {
             onClick={() => {
               void api
                 .triggerRun({})
-                .then(() => setToast("Recopilación iniciada en background…"))
+                .then(() => setToast(t("feed.runStarted")))
                 .catch((e) => setError(e.message));
             }}
           >
-            {run.active ? "Recopilando…" : "Ejecutar recopilación"}
+            {run.active ? t("feed.running") : t("feed.run")}
           </button>
         </div>
       </div>
 
       <div className="stats-row">
-        <StatCard label="Ofertas nuevas" value={String(stats.total)} />
-        <StatCard label="Alta compatibilidad (≥ 75)" value={String(stats.high)} green />
+        <StatCard label={t("feed.stat.new")} value={String(stats.total)} />
+        <StatCard label={t("feed.stat.high")} value={String(stats.high)} green />
         <StatCard
-          label="Mayor salario publicado"
+          label={t("feed.stat.salary")}
           value={stats.maxSalary ? `€${Math.round(stats.maxSalary / 1000)}k` : "—"}
         />
       </div>
@@ -162,10 +162,10 @@ export function JobFeed(): JSX.Element {
               {run.active ? (
                 <>
                   <span className="pulse" />
-                  Ejecución #{run.runId} en curso…
+                  {t("feed.runActive", { id: run.runId ?? "" })}
                 </>
               ) : (
-                <>Última ejecución #{run.runId}</>
+                <>{t("feed.runLast", { id: run.runId ?? "" })}</>
               )}
             </span>
           </div>
@@ -179,59 +179,59 @@ export function JobFeed(): JSX.Element {
 
       <div className="filters">
         <label className="field">
-          <span>Buscar</span>
-          <input value={filters.q} onChange={set("q")} placeholder="puesto, empresa…" />
+          <span>{t("feed.filter.search")}</span>
+          <input value={filters.q} onChange={set("q")} placeholder={t("feed.filter.searchPh")} />
         </label>
         <label className="field">
-          <span>Score mín.</span>
+          <span>{t("feed.filter.minScore")}</span>
           <input type="number" min={0} max={100} value={filters.minScore} onChange={set("minScore")} placeholder="0" />
         </label>
         <label className="field">
-          <span>Salario mín.</span>
+          <span>{t("feed.filter.minSalary")}</span>
           <input type="number" value={filters.minSalary} onChange={set("minSalary")} placeholder="€" />
         </label>
         <label className="field">
-          <span>Tecnología</span>
-          <input value={filters.tech} onChange={set("tech")} placeholder="Playwright…" />
+          <span>{t("feed.filter.tech")}</span>
+          <input value={filters.tech} onChange={set("tech")} placeholder={t("feed.filter.techPh")} />
         </label>
         <label className="field">
-          <span>Ubicación</span>
-          <input value={filters.location} onChange={set("location")} placeholder="España…" />
+          <span>{t("feed.filter.location")}</span>
+          <input value={filters.location} onChange={set("location")} placeholder={t("feed.filter.locationPh")} />
         </label>
         <label className="field">
-          <span>Modalidad</span>
+          <span>{t("feed.filter.mode")}</span>
           <select value={filters.workMode} onChange={set("workMode")}>
-            <option value="">Todas</option>
-            <option value="remote">Remoto</option>
-            <option value="hybrid">Híbrido</option>
-            <option value="on_site">Presencial</option>
+            <option value="">{t("feed.filter.modeAll")}</option>
+            <option value="remote">{t("workMode.remote")}</option>
+            <option value="hybrid">{t("workMode.hybrid")}</option>
+            <option value="on_site">{t("workMode.onSite")}</option>
           </select>
         </label>
         <label className="field">
-          <span>Antigüedad</span>
+          <span>{t("feed.filter.age")}</span>
           <select value={filters.maxAgeDays} onChange={set("maxAgeDays")}>
-            <option value="">Cualquiera</option>
-            <option value="1">Último día</option>
-            <option value="7">Última semana</option>
-            <option value="30">Último mes</option>
+            <option value="">{t("feed.filter.ageAny")}</option>
+            <option value="1">{t("feed.filter.age1")}</option>
+            <option value="7">{t("feed.filter.age7")}</option>
+            <option value="30">{t("feed.filter.age30")}</option>
           </select>
         </label>
         <label className="field">
-          <span>Ordenar</span>
+          <span>{t("feed.filter.sort")}</span>
           <select value={filters.sort} onChange={set("sort")}>
-            <option value="score">Compatibilidad</option>
-            <option value="recent">Más recientes</option>
-            <option value="salary">Salario</option>
-            <option value="oldest">Más antiguas</option>
+            <option value="score">{t("feed.filter.sortScore")}</option>
+            <option value="recent">{t("feed.filter.sortRecent")}</option>
+            <option value="salary">{t("feed.filter.sortSalary")}</option>
+            <option value="oldest">{t("feed.filter.sortOldest")}</option>
           </select>
         </label>
-        <label className="field field-check" title="Descartadas, rechazadas y aplicadas no aparecen en el feed (siguen en Candidaturas)">
+        <label className="field field-check" title={t("feed.filter.hideProcessedTitle")}>
           <input
             type="checkbox"
             checked={filters.hideProcessed}
             onChange={(e) => setFilters((f) => ({ ...f, hideProcessed: e.target.checked }))}
           />
-          <span>Ocultar procesadas</span>
+          <span>{t("feed.filter.hideProcessed")}</span>
         </label>
       </div>
 
@@ -252,7 +252,7 @@ export function JobFeed(): JSX.Element {
         ))}
         {!jobs.length && !error ? (
           <EmptyState>
-            Todavía no hay ofertas. Ejecuta una recopilación o importa ofertas concretas por URL.
+            {t("feed.empty")}
           </EmptyState>
         ) : null}
       </div>
@@ -260,11 +260,8 @@ export function JobFeed(): JSX.Element {
       {importOpen ? (
         <div className="modal-backdrop" onClick={() => setImportOpen(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <h2>Importar ofertas por URL</h2>
-            <p>
-              Pega URLs de ofertas de LinkedIn (una por línea). Se extraen, normalizan y analizan sin pasar por las
-              búsquedas automáticas.
-            </p>
+            <h2>{t("feed.importTitle")}</h2>
+            <p>{t("feed.importHint")}</p>
             <textarea
               value={importUrls}
               onChange={(e) => setImportUrls(e.target.value)}
@@ -272,7 +269,7 @@ export function JobFeed(): JSX.Element {
             />
             <div className="modal-foot">
               <button className="btn" onClick={() => setImportOpen(false)}>
-                Cancelar
+                {t("feed.importCancel")}
               </button>
               <button
                 className="btn btn-primary"
@@ -287,7 +284,7 @@ export function JobFeed(): JSX.Element {
                     .then(() => {
                       setImportOpen(false);
                       setImportUrls("");
-                      setToast(`Importando ${urls.length} oferta(s)…`);
+                      setToast(t("feed.importToast", { n: urls.length }));
                     })
                     .catch((e) => {
                       setError(e.message);
@@ -295,7 +292,7 @@ export function JobFeed(): JSX.Element {
                     });
                 }}
               >
-                Importar
+                {t("feed.importBtn")}
               </button>
             </div>
           </div>

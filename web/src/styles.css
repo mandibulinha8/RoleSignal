@@ -492,6 +492,17 @@ button {
   border-color: rgba(239, 68, 68, 0.35);
 }
 
+.lang-chip {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  background: var(--bg-soft);
+}
+
 /* ------------------------------------------------------------ run panel */
 
 .run-panel {

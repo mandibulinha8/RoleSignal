@@ -1,5 +1,7 @@
 /* Cliente de la API del backend. */
 
+import { locale, translate, type Lang } from "./i18n";
+
 export type WorkMode = "remote" | "hybrid" | "on_site" | "unknown";
 export type JobStatus = "active" | "closed" | "stale";
 export type ApplicationStatus =
@@ -159,6 +161,7 @@ export interface JobQuery {
 }
 
 export interface Settings {
+  language: "es" | "en";
   profile: string;
   positions: string[];
   locations: string[];
@@ -240,70 +243,74 @@ export const api = {
 
 /* ---------------------------------------------------------- formateadores */
 
-export function formatSalary(job: Pick<Job, "salaryMin" | "salaryMax" | "salaryCurrency" | "salaryPeriod">): string {
+export function formatSalary(
+  job: Pick<Job, "salaryMin" | "salaryMax" | "salaryCurrency" | "salaryPeriod">,
+  lang: Lang = "es",
+): string {
   const cur = job.salaryCurrency ?? "";
   const k = (n: number): string => (n >= 1000 ? `${Math.round(n / 1000)}k` : String(n));
   const per =
     job.salaryPeriod === "year"
-      ? " /año"
+      ? translate(lang, "salary.perYear")
       : job.salaryPeriod === "month"
-        ? " /mes"
+        ? translate(lang, "salary.perMonth")
         : job.salaryPeriod === "hour"
-          ? " /hora"
+          ? translate(lang, "salary.perHour")
           : job.salaryPeriod === "day"
-            ? " /día"
+            ? translate(lang, "salary.perDay")
             : "";
   if (job.salaryMin != null && job.salaryMax != null) {
     if (job.salaryMin === job.salaryMax) return `${cur} ${k(job.salaryMin)}${per}`.trim();
     return `${cur} ${k(job.salaryMin)} – ${k(job.salaryMax)}${per}`.trim();
   }
   if (job.salaryMin != null) return `${cur} ${k(job.salaryMin)}+${per}`.trim();
-  if (job.salaryMax != null) return `${cur} hasta ${k(job.salaryMax)}${per}`.trim();
-  return "No publicado";
+  if (job.salaryMax != null) return `${cur} ${translate(lang, "salary.upTo")} ${k(job.salaryMax)}${per}`.trim();
+  return translate(lang, "salary.notPublished");
 }
 
 export function formatSalaryExact(
   job: Pick<Job, "salaryMin" | "salaryMax" | "salaryCurrency" | "salaryPeriod">,
+  lang: Lang = "es",
 ): string {
   const cur = job.salaryCurrency ?? "";
-  const fmt = (n: number): string => n.toLocaleString("es-ES");
+  const fmt = (n: number): string => n.toLocaleString(locale(lang));
   const per =
     job.salaryPeriod === "year"
-      ? " al año"
+      ? translate(lang, "salary.exactYear")
       : job.salaryPeriod === "month"
-        ? " al mes"
+        ? translate(lang, "salary.exactMonth")
         : job.salaryPeriod === "hour"
-          ? " por hora"
+          ? translate(lang, "salary.exactHour")
           : "";
   if (job.salaryMin != null && job.salaryMax != null) {
     if (job.salaryMin === job.salaryMax) return `${cur} ${fmt(job.salaryMin)}${per}`.trim();
     return `${cur} ${fmt(job.salaryMin)} – ${fmt(job.salaryMax)}${per}`.trim();
   }
   if (job.salaryMin != null) return `${cur} ${fmt(job.salaryMin)}+${per}`.trim();
-  if (job.salaryMax != null) return `${cur} hasta ${fmt(job.salaryMax)}${per}`.trim();
-  return "No publicado";
+  if (job.salaryMax != null) return `${cur} ${translate(lang, "salary.upTo")} ${fmt(job.salaryMax)}${per}`.trim();
+  return translate(lang, "salary.notPublished");
 }
 
-export function relativeDays(iso: string | null): string {
+export function relativeDays(iso: string | null, lang: Lang = "es"): string {
   if (!iso) return "—";
   const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86400_000);
-  if (days <= 0) return "hoy";
-  if (days === 1) return "hace 1 día";
-  if (days < 30) return `hace ${days} días`;
+  if (days <= 0) return translate(lang, "rel.today");
+  if (days === 1) return translate(lang, "rel.oneDay");
+  if (days < 30) return translate(lang, "rel.days", { n: days });
   const months = Math.floor(days / 30);
-  return months === 1 ? "hace 1 mes" : `hace ${months} meses`;
+  return months === 1 ? translate(lang, "rel.oneMonth") : translate(lang, "rel.months", { n: months });
 }
 
-export function workModeLabel(mode: WorkMode): string {
+export function workModeLabel(mode: WorkMode, lang: Lang = "es"): string {
   switch (mode) {
     case "remote":
-      return "Remoto";
+      return translate(lang, "workMode.remote");
     case "hybrid":
-      return "Híbrido";
+      return translate(lang, "workMode.hybrid");
     case "on_site":
-      return "Presencial";
+      return translate(lang, "workMode.onSite");
     default:
-      return "Modalidad desconocida";
+      return translate(lang, "workMode.unknown");
   }
 }
 

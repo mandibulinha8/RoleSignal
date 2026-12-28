@@ -1,6 +1,7 @@
 import { useState, type JSX, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
 import { api, formatSalary, relativeDays, scoreClass, workModeLabel, type ApplicationStatus, type JobListItem } from "../api";
+import { useI18n } from "../i18n";
 import { ScoreBar, TagRow } from "./ui";
 
 export function JobCard({
@@ -10,10 +11,12 @@ export function JobCard({
   job: JobListItem;
   onProcessed?: (id: number, status: ApplicationStatus) => void;
 }): JSX.Element {
+  const { lang, t } = useI18n();
   const [busy, setBusy] = useState<"aplique" | "descartar" | null>(null);
-  const meta = [job.companyName ?? "Empresa desconocida", workModeLabel(job.workMode)].filter(Boolean).join(" · ");
+  const meta = [job.companyName ?? t("company.unknown"), workModeLabel(job.workMode, lang)].filter(Boolean).join(" · ");
   const cls = scoreClass(job.score);
-  const salary = formatSalary(job);
+  const salary = formatSalary(job, lang);
+  const notPublished = t("salary.notPublished");
 
   const mark = (e: MouseEvent, status: ApplicationStatus, kind: "aplique" | "descartar"): void => {
     e.stopPropagation();
@@ -40,39 +43,39 @@ export function JobCard({
         {job.score != null ? <div className={cls ? `score-badge ${cls}` : "score-badge"}>{job.score}%</div> : null}
       </div>
 
-      <div className={salary === "No publicado" ? "salary-line unknown" : "salary-line"}>{salary}</div>
+      <div className={salary === notPublished ? "salary-line unknown" : "salary-line"}>{salary}</div>
 
       <p className="summary">
         {job.analysisSummary?.trim()
           ? job.analysisSummary
           : job.technologies.length
-            ? `Busca: ${job.title}. Stack: ${job.technologies.slice(0, 4).join(", ")}.`
+            ? t("card.fallbackSummary", { title: job.title, stack: job.technologies.slice(0, 4).join(", ") })
             : job.title}
       </p>
       <TagRow tags={job.technologies} />
       <ScoreBar score={job.score} />
 
       <div className="job-card-foot">
-        <span>{relativeDays(job.postedDate ?? job.firstSeenAt)}</span>
+        <span>{relativeDays(job.postedDate ?? job.firstSeenAt, lang)}</span>
         <div className="actions">
           {job.applicationStatus !== "nueva" ? (
-            <span className={`status-chip ${job.applicationStatus}`}>{job.applicationStatus}</span>
+            <span className={`status-chip ${job.applicationStatus}`}>{t(`status.${job.applicationStatus}`)}</span>
           ) : null}
           {pending ? (
             <button type="button" className="btn-aplique" disabled={busy !== null} onClick={(e) => mark(e, "aplicada", "aplique")}>
-              {busy === "aplique" ? "…" : "Apliqué ✉"}
+              {busy === "aplique" ? "…" : t("card.applied")}
             </button>
           ) : null}
           {job.applicationStatus !== "descartada" ? (
             <button type="button" className="btn-discard" disabled={busy !== null} onClick={(e) => mark(e, "descartada", "descartar")}>
-              {busy === "descartar" ? "…" : "Descartar"}
+              {busy === "descartar" ? "…" : t("card.discard")}
             </button>
           ) : null}
           <Link to={`/jobs/${job.id}`} onClick={(e) => e.stopPropagation()}>
-            Ver análisis
+            {t("card.viewAnalysis")}
           </Link>
           <a href={job.externalUrl ?? job.canonicalUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
-            Aplicar ↗
+            {t("card.apply")}
           </a>
         </div>
       </div>

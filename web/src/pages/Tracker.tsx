@@ -1,9 +1,11 @@
 import { useEffect, useState, type JSX } from "react";
 import { Link } from "react-router-dom";
 import { APPLICATION_STATUSES, api, type ApplicationStatus, type JobListItem } from "../api";
+import { useI18n } from "../i18n";
 import { EmptyState, ErrorBanner } from "../components/ui";
 
 export function Tracker(): JSX.Element {
+  const { t } = useI18n();
   const [jobs, setJobs] = useState<JobListItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
@@ -38,24 +40,24 @@ export function Tracker(): JSX.Element {
       <div className="page-head">
         <div>
           <h1>Application Tracker</h1>
-          <div className="hint">Gestiona manualmente el estado de cada candidatura.</div>
+          <div className="hint">{t("tracker.hint")}</div>
         </div>
         <div className="field" style={{ minWidth: 220 }}>
-          <span>Filtrar</span>
-          <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="puesto o empresa…" />
+          <span>{t("tracker.filter")}</span>
+          <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={t("tracker.filterPh")} />
         </div>
       </div>
 
       {error ? <ErrorBanner message={error} /> : null}
 
       {!jobs.length && !error ? (
-        <EmptyState>No hay ofertas todavía. Ejecuta una recopilación primero.</EmptyState>
+        <EmptyState>{t("tracker.empty")}</EmptyState>
       ) : (
         <div className="tracker-columns">
           {columns.map((col) => (
             <div className="tracker-col" key={col.status}>
               <h3>
-                <span>{col.status.replace(/_/g, " ")}</span>
+                <span>{t(`status.${col.status}`)}</span>
                 <span>{col.jobs.length}</span>
               </h3>
               {col.jobs.map((job) => (
@@ -73,7 +75,7 @@ export function Tracker(): JSX.Element {
                   >
                     {APPLICATION_STATUSES.map((s) => (
                       <option key={s} value={s}>
-                        {s.replace(/_/g, " ")}
+                        {t(`status.${s}`)}
                       </option>
                     ))}
                   </select>

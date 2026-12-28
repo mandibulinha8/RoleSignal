@@ -1,8 +1,10 @@
 import { useEffect, useState, type JSX } from "react";
 import { api, formatSalaryExact, type MarketNarrative, type MarketStats } from "../api";
+import { CATEGORY_KEYS, locale, useI18n } from "../i18n";
 import { BarList, EmptyState, ErrorBanner, Panel, StatCard, TagRow } from "../components/ui";
 
 export function Market(): JSX.Element {
+  const { lang, t } = useI18n();
   const [stats, setStats] = useState<MarketStats | null>(null);
   const [narrative, setNarrative] = useState<MarketNarrative | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -19,47 +21,45 @@ export function Market(): JSX.Element {
   }, []);
 
   if (error) return <ErrorBanner message={error} />;
-  if (!stats) return <EmptyState>Calculando estadísticas…</EmptyState>;
+  if (!stats) return <EmptyState>{t("market.loading")}</EmptyState>;
 
   const maxEvolution = Math.max(1, ...stats.evolution.map((e) => e.jobs));
+  const eur = (n: number | null): string => (n != null ? `€${n.toLocaleString(locale(lang))}` : "—");
 
   return (
     <>
       <div className="page-head">
         <div>
           <h1>Market Intelligence</h1>
-          <div className="hint">
-            Estadísticas de tu muestra de ofertas (no del mercado general). Generadas el{" "}
-            {new Date(stats.generatedAt).toLocaleString("es-ES")}.
-          </div>
+          <div className="hint">{t("market.hint", { date: new Date(stats.generatedAt).toLocaleString(locale(lang)) })}</div>
         </div>
       </div>
 
       <div className="stats-row">
-        <StatCard label="Ofertas en la muestra" value={String(stats.totals.jobs)} />
-        <StatCard label="Analizadas" value={String(stats.totals.analyzed)} />
-        <StatCard label="Con salario publicado" value={String(stats.totals.withSalary)} />
+        <StatCard label={t("market.stat.sample")} value={String(stats.totals.jobs)} />
+        <StatCard label={t("market.stat.analyzed")} value={String(stats.totals.analyzed)} />
+        <StatCard label={t("market.stat.withSalary")} value={String(stats.totals.withSalary)} />
         <StatCard
-          label="Salario mediano publicado"
+          label={t("market.stat.median")}
           value={stats.salary.median != null ? `€${Math.round(stats.salary.median / 1000)}k` : "—"}
           green
         />
       </div>
 
       <div className="market-grid">
-        <Panel title="Tecnologías más demandadas">
+        <Panel title={t("market.panel.techs")}>
           {stats.topTechnologies.length ? (
             <BarList items={stats.topTechnologies} />
           ) : (
-            <EmptyState>Sin datos todavía.</EmptyState>
+            <EmptyState>{t("market.empty.nodata")}</EmptyState>
           )}
         </Panel>
 
-        <Panel title="Herramientas de QA (frecuencia)">
+        <Panel title={t("market.panel.qa")}>
           <BarList items={stats.qaTools} />
         </Panel>
 
-        <Panel title="Demanda de IA, agentes y LLMs">
+        <Panel title={t("market.panel.ai")}>
           <div className="bar-list">
             <div className="bar-row">
               <span className="name">MCP</span>
@@ -69,7 +69,7 @@ export function Market(): JSX.Element {
               <span className="count">{stats.aiSignals.mcp}</span>
             </div>
             <div className="bar-row">
-              <span className="name">Agentes</span>
+              <span className="name">{t("market.ai.agents")}</span>
               <span className="track">
                 <span style={{ width: `${(stats.aiSignals.agents / Math.max(1, stats.totals.analyzed)) * 100}%` }} />
               </span>
@@ -92,32 +92,33 @@ export function Market(): JSX.Element {
           </div>
         </Panel>
 
-        <Panel title="Salarios publicados">
+        <Panel title={t("market.panel.salary")}>
           <p>
-            Rango: {stats.salary.min != null ? `€${stats.salary.min.toLocaleString("es-ES")}` : "—"} –{" "}
-            {stats.salary.max != null ? `€${stats.salary.max.toLocaleString("es-ES")}` : "—"} · mediana{" "}
-            {stats.salary.median != null ? `€${stats.salary.median.toLocaleString("es-ES")}` : "—"}
+            {t("market.salary.range", { min: eur(stats.salary.min), max: eur(stats.salary.max), median: eur(stats.salary.median) })}
           </p>
           {stats.salary.top.length ? (
             <ul>
               {stats.salary.top.map((s, i) => (
                 <li key={i}>
                   {s.title} — {s.company ?? ""}:{" "}
-                  {formatSalaryExact({
-                    salaryMin: s.min,
-                    salaryMax: s.max,
-                    salaryCurrency: s.currency,
-                    salaryPeriod: s.period,
-                  })}
+                  {formatSalaryExact(
+                    {
+                      salaryMin: s.min,
+                      salaryMax: s.max,
+                      salaryCurrency: s.currency,
+                      salaryPeriod: s.period,
+                    },
+                    lang,
+                  )}
                 </li>
               ))}
             </ul>
           ) : (
-            <EmptyState>Ninguna oferta publica salario.</EmptyState>
+            <EmptyState>{t("market.empty.nosalary")}</EmptyState>
           )}
         </Panel>
 
-        <Panel title="Requisitos repetidos que aún no cumplo">
+        <Panel title={t("market.panel.gaps")}>
           {stats.topGaps.length ? (
             <ul>
               {stats.topGaps.map((g, i) => (
@@ -127,46 +128,50 @@ export function Market(): JSX.Element {
               ))}
             </ul>
           ) : (
-            <EmptyState>Sin carencias repetidas en la muestra.</EmptyState>
+            <EmptyState>{t("market.empty.nogaps")}</EmptyState>
           )}
         </Panel>
 
-        <Panel title="Habilidades para mejorar empleabilidad">
+        <Panel title={t("market.panel.skills")}>
           {stats.suggestedSkills.length ? (
             <TagRow tags={stats.suggestedSkills} greenFirst />
           ) : (
-            <EmptyState>Tu perfil ya cubre las tecnologías dominantes de la muestra.</EmptyState>
+            <EmptyState>{t("market.empty.noskills")}</EmptyState>
           )}
         </Panel>
 
-        <Panel title="Evolución de la demanda (por mes de aparición)">
+        <Panel title={t("market.panel.evolution")}>
           {stats.evolution.length ? (
             <div className="evolution-chart">
               {stats.evolution.map((e) => (
-                <div className="evolution-col" key={e.month} title={`${e.month}: ${e.jobs} ofertas`}>
+                <div
+                  className="evolution-col"
+                  key={e.month}
+                  title={t("market.evoTooltip", { month: e.month, n: e.jobs })}
+                >
                   <div className="bar" style={{ height: `${(e.jobs / maxEvolution) * 90}px` }} />
                   <span className="lbl">{e.month}</span>
                 </div>
               ))}
             </div>
           ) : (
-            <EmptyState>Sin histórico todavía.</EmptyState>
+            <EmptyState>{t("market.empty.noevo")}</EmptyState>
           )}
         </Panel>
 
-        <Panel title="Distribución por modalidad y categoría">
+        <Panel title={t("market.panel.dist")}>
           <ul>
             {Object.entries(stats.byWorkMode).map(([mode, count]) => (
               <li key={`w-${mode}`}>
-                {mode}: {count}
+                {mode === "on_site" ? t("workMode.onSite") : t(`workMode.${mode}`)}: {count}
               </li>
             ))}
           </ul>
-          <h3>Categorías de compatibilidad</h3>
+          <h3>{t("market.dist.cats")}</h3>
           <ul>
             {Object.entries(stats.byCategory).map(([cat, count]) => (
               <li key={cat}>
-                {cat}: {count}
+                {CATEGORY_KEYS[cat] ? t(CATEGORY_KEYS[cat]) : cat}: {count}
               </li>
             ))}
           </ul>
@@ -174,9 +179,9 @@ export function Market(): JSX.Element {
       </div>
 
       <div style={{ marginTop: 20 }}>
-        <Panel title="Síntesis del LLM (tendencias y habilidades)">
+        <Panel title={t("market.panel.synth")}>
           <p className="hint" style={{ color: "var(--muted)", fontSize: 13 }}>
-            La síntesis diferencia lo observado en tu muestra de posibles conclusiones generales del mercado.
+            {t("market.synthHint")}
           </p>
           <div className="detail-actions">
             <button
@@ -191,24 +196,24 @@ export function Market(): JSX.Element {
                   .finally(() => setSynthesizing(false));
               }}
             >
-              {synthesizing ? "Generando…" : "Generar síntesis con LLM"}
+              {synthesizing ? t("market.synthRunning") : t("market.synthBtn")}
             </button>
           </div>
           {narrative ? (
             <>
               {narrative.trends.length ? (
                 <>
-                  <h3>Tendencias</h3>
+                  <h3>{t("market.trends")}</h3>
                   <ul>
-                    {narrative.trends.map((t, i) => (
-                      <li key={i}>{t}</li>
+                    {narrative.trends.map((tr, i) => (
+                      <li key={i}>{tr}</li>
                     ))}
                   </ul>
                 </>
               ) : null}
               {narrative.skills.length ? (
                 <>
-                  <h3>Habilidades recomendadas</h3>
+                  <h3>{t("market.skills")}</h3>
                   <ul>
                     {narrative.skills.map((s, i) => (
                       <li key={i}>{s}</li>
@@ -218,7 +223,7 @@ export function Market(): JSX.Element {
               ) : null}
               {narrative.notes.length ? (
                 <>
-                  <h3>Notas</h3>
+                  <h3>{t("market.notes")}</h3>
                   <ul>
                     {narrative.notes.map((n, i) => (
                       <li key={i}>{n}</li>
@@ -228,7 +233,7 @@ export function Market(): JSX.Element {
               ) : null}
             </>
           ) : (
-            <EmptyState>Sin síntesis generada todavía.</EmptyState>
+            <EmptyState>{t("market.empty.nosynth")}</EmptyState>
           )}
         </Panel>
       </div>
