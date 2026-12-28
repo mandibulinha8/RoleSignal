@@ -25,7 +25,8 @@ you applied to, this is the tool that remembers for you.
   salary, experience, AI) into categories from «low relevance» to «excellent».
 - **Personalises from your CV**: drop a résumé into `cv/`, run `npm run
   profile`, and the LLM derives profile, positions, keywords, locations and
-  searches from it.
+  searches from it. A sample persona (`cv/example-nora-beltran.md`) lets a fresh
+  clone try the whole flow before dropping its own CV.
 - **Reports the market**: top technologies, published salary ranges, repeated
   gaps and an LLM narrative that separates your sample from the market.
 - **Tracks applications**: saved, applied, interview, rejected — per offer.
