@@ -6,6 +6,7 @@ import { openDatabase, type DB } from "../src/db/index.js";
 import { DEFAULT_SETTINGS, loadSettings } from "../src/db/repos.js";
 import {
   buildCvPrompt,
+  CvProfileSchema,
   extractCvText,
   findCvFile,
   importProfileFromCv,
@@ -112,6 +113,19 @@ describe("resolveCvPath", () => {
     const resolved = resolveCvPath("cv/no-existe.pdf");
     expect(path.isAbsolute(resolved)).toBe(true);
     expect(resolved.toLowerCase()).toContain(`${path.sep}cv${path.sep}`.toLowerCase());
+  });
+});
+
+describe("CvProfileSchema", () => {
+  it("normaliza experience devuelto como string numérico", () => {
+    const parsed = CvProfileSchema.parse({
+      profile: "x".repeat(30),
+      positions: [],
+      keywords: [],
+      locations: [],
+      queries: [{ keywords: "QA", location: "España", remote: true, experience: ["4", "5"] }],
+    });
+    expect(parsed.queries[0].experience).toEqual([4, 5]);
   });
 });
 

@@ -76,13 +76,19 @@ export async function extractCvText(filePath: string): Promise<string> {
 
 const TPR_VALUES = ["r86400", "r604800", "r2592000"] as const;
 
+/** Nivel de experiencia como entero; tolera el string numérico que a veces devuelve el LLM ("4"). */
+const experienceLevel = z.preprocess(
+  (v) => (typeof v === "string" && /^\d+$/.test(v.trim()) ? Number(v.trim()) : v),
+  z.number().int().min(1).max(6),
+);
+
 const QuerySchema = z.object({
   name: z.string().optional(),
   keywords: z.string(),
   location: z.string(),
   remote: z.boolean(),
   tpr: z.enum(TPR_VALUES).nullable().optional(),
-  experience: z.array(z.number().int().min(1).max(6)).optional(),
+  experience: z.array(experienceLevel).optional(),
 });
 
 export const CvProfileSchema = z.object({
