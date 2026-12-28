@@ -38,4 +38,4 @@ First public release, renamed from its internal «LinkedIn Job Scout» prototype
 - Run summaries exportable as Markdown, CSV and JSON.
 - GitHub Actions CI: typecheck, tests and build on every push.
 
-[1.0.0]: https://github.com/mandibulinha8/rolesignal/releases/tag/v1.0.0
+[1.0.0]: https://github.com/mandibulinha8/RoleSignal/releases/tag/v1.0.0
