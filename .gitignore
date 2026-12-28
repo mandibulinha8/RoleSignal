@@ -1,0 +1,30 @@
+# Dependencies and builds
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Test coverage
+coverage/
+
+# Local runtime data: SQLite DB, browser session, exports, run logs, screenshots
+data/
+
+# Personal CVs (one per install); the folder guide is published
+cv/*
+!cv/README.md
+!cv/.gitkeep
+
+# Working documents (dev log, not published)
+PROGRESS.md
+
+# Environment and local config
+.env
+.env.local
+.env.*.local
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
