@@ -14,3 +14,7 @@ hand.
 
 Files in here (except this README) are gitignored: one clone = one person, with
 their own LinkedIn session (`data/profile`) and their own database (`data/`).
+
+A sample persona ships with the repo (`example-nora-beltran.md`) so a fresh clone
+can try the whole flow with `npm run profile` before dropping a real CV. The
+newest file in this folder wins, so your own CV takes over as soon as you add it.

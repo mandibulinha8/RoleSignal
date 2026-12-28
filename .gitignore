@@ -8,11 +8,13 @@ coverage/
 
 # Local runtime data: SQLite DB, browser session, exports, run logs, screenshots
 data/
+data-fictional/
 
 # Personal CVs (one per install); the folder guide is published
 cv/*
 !cv/README.md
 !cv/.gitkeep
+!cv/example-nora-beltran.md
 
 # Working documents (dev log, not published)
 PROGRESS.md
